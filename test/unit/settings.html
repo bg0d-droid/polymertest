@@ -1,0 +1,236 @@
+<!doctype html>
+<!--
+@license
+Copyright (c) 2017 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="../../node_modules/@webcomponents/webcomponentsjs/webcomponents-bundle.js"></script>
+  <script src="wct-browser-config.js"></script>
+  <script src="../../node_modules/wct-browser-legacy/browser.js"></script>
+</head>
+<body>
+
+<script type="module">
+import * as settings from '../../lib/utils/settings.js';
+
+suite('settings', function() {
+
+  suite('rootPath', function() {
+    test('rootPath is a string', function() {
+      assert.typeOf(settings.rootPath, 'string');
+    });
+
+    test('setRootPath updates rootPath', function() {
+      var original = settings.rootPath;
+      settings.setRootPath('/custom/root');
+      assert.equal(settings.rootPath, '/custom/root');
+      settings.setRootPath(original);
+    });
+  });
+
+  suite('sanitizeDOMValue', function() {
+    test('getSanitizeDOMValue returns current sanitizer', function() {
+      var result = settings.getSanitizeDOMValue();
+      assert.equal(result, settings.sanitizeDOMValue);
+    });
+
+    test('setSanitizeDOMValue sets a sanitize function', function() {
+      var original = settings.sanitizeDOMValue;
+      var sanitizer = function(val) { return val; };
+      settings.setSanitizeDOMValue(sanitizer);
+      assert.equal(settings.getSanitizeDOMValue(), sanitizer);
+      settings.setSanitizeDOMValue(original);
+    });
+
+    test('setSanitizeDOMValue can be set to undefined', function() {
+      var original = settings.sanitizeDOMValue;
+      settings.setSanitizeDOMValue(undefined);
+      assert.isUndefined(settings.getSanitizeDOMValue());
+      settings.setSanitizeDOMValue(original);
+    });
+  });
+
+  suite('passiveTouchGestures', function() {
+    test('setPassiveTouchGestures updates the setting', function() {
+      var original = settings.passiveTouchGestures;
+      settings.setPassiveTouchGestures(true);
+      assert.isTrue(settings.passiveTouchGestures);
+      settings.setPassiveTouchGestures(false);
+      assert.isFalse(settings.passiveTouchGestures);
+      settings.setPassiveTouchGestures(original);
+    });
+  });
+
+  suite('strictTemplatePolicy', function() {
+    test('setStrictTemplatePolicy updates the setting', function() {
+      var original = settings.strictTemplatePolicy;
+      settings.setStrictTemplatePolicy(true);
+      assert.isTrue(settings.strictTemplatePolicy);
+      settings.setStrictTemplatePolicy(false);
+      assert.isFalse(settings.strictTemplatePolicy);
+      settings.setStrictTemplatePolicy(original);
+    });
+  });
+
+  suite('allowTemplateFromDomModule', function() {
+    test('setAllowTemplateFromDomModule updates the setting', function() {
+      var original = settings.allowTemplateFromDomModule;
+      settings.setAllowTemplateFromDomModule(true);
+      assert.isTrue(settings.allowTemplateFromDomModule);
+      settings.setAllowTemplateFromDomModule(false);
+      assert.isFalse(settings.allowTemplateFromDomModule);
+      settings.setAllowTemplateFromDomModule(original);
+    });
+  });
+
+  suite('legacyOptimizations', function() {
+    test('setLegacyOptimizations updates the setting', function() {
+      var original = settings.legacyOptimizations;
+      settings.setLegacyOptimizations(true);
+      assert.isTrue(settings.legacyOptimizations);
+      settings.setLegacyOptimizations(false);
+      assert.isFalse(settings.legacyOptimizations);
+      settings.setLegacyOptimizations(original);
+    });
+  });
+
+  suite('legacyWarnings', function() {
+    test('setLegacyWarnings updates the setting', function() {
+      var original = settings.legacyWarnings;
+      settings.setLegacyWarnings(true);
+      assert.isTrue(settings.legacyWarnings);
+      settings.setLegacyWarnings(false);
+      assert.isFalse(settings.legacyWarnings);
+      settings.setLegacyWarnings(original);
+    });
+  });
+
+  suite('syncInitialRender', function() {
+    test('setSyncInitialRender updates the setting', function() {
+      var original = settings.syncInitialRender;
+      settings.setSyncInitialRender(true);
+      assert.isTrue(settings.syncInitialRender);
+      settings.setSyncInitialRender(false);
+      assert.isFalse(settings.syncInitialRender);
+      settings.setSyncInitialRender(original);
+    });
+  });
+
+  suite('legacyUndefined', function() {
+    test('setLegacyUndefined updates the setting', function() {
+      var original = settings.legacyUndefined;
+      settings.setLegacyUndefined(true);
+      assert.isTrue(settings.legacyUndefined);
+      settings.setLegacyUndefined(false);
+      assert.isFalse(settings.legacyUndefined);
+      settings.setLegacyUndefined(original);
+    });
+  });
+
+  suite('orderedComputed', function() {
+    test('setOrderedComputed updates the setting', function() {
+      var original = settings.orderedComputed;
+      settings.setOrderedComputed(true);
+      assert.isTrue(settings.orderedComputed);
+      settings.setOrderedComputed(false);
+      assert.isFalse(settings.orderedComputed);
+      settings.setOrderedComputed(original);
+    });
+  });
+
+  suite('cancelSyntheticClickEvents', function() {
+    test('defaults to true', function() {
+      assert.isTrue(settings.cancelSyntheticClickEvents);
+    });
+
+    test('setCancelSyntheticClickEvents updates the setting', function() {
+      settings.setCancelSyntheticClickEvents(false);
+      assert.isFalse(settings.cancelSyntheticClickEvents);
+      settings.setCancelSyntheticClickEvents(true);
+      assert.isTrue(settings.cancelSyntheticClickEvents);
+    });
+  });
+
+  suite('removeNestedTemplates', function() {
+    test('setRemoveNestedTemplates updates the setting', function() {
+      var original = settings.removeNestedTemplates;
+      settings.setRemoveNestedTemplates(true);
+      assert.isTrue(settings.removeNestedTemplates);
+      settings.setRemoveNestedTemplates(false);
+      assert.isFalse(settings.removeNestedTemplates);
+      settings.setRemoveNestedTemplates(original);
+    });
+  });
+
+  suite('fastDomIf', function() {
+    test('setFastDomIf updates the setting', function() {
+      var original = settings.fastDomIf;
+      settings.setFastDomIf(true);
+      assert.isTrue(settings.fastDomIf);
+      settings.setFastDomIf(false);
+      assert.isFalse(settings.fastDomIf);
+      settings.setFastDomIf(original);
+    });
+  });
+
+  suite('suppressTemplateNotifications', function() {
+    test('setSuppressTemplateNotifications updates the setting', function() {
+      var original = settings.suppressTemplateNotifications;
+      settings.setSuppressTemplateNotifications(true);
+      assert.isTrue(settings.suppressTemplateNotifications);
+      settings.setSuppressTemplateNotifications(false);
+      assert.isFalse(settings.suppressTemplateNotifications);
+      settings.setSuppressTemplateNotifications(original);
+    });
+  });
+
+  suite('legacyNoObservedAttributes', function() {
+    test('setLegacyNoObservedAttributes updates the setting', function() {
+      var original = settings.legacyNoObservedAttributes;
+      settings.setLegacyNoObservedAttributes(true);
+      assert.isTrue(settings.legacyNoObservedAttributes);
+      settings.setLegacyNoObservedAttributes(false);
+      assert.isFalse(settings.legacyNoObservedAttributes);
+      settings.setLegacyNoObservedAttributes(original);
+    });
+  });
+
+  suite('useAdoptedStyleSheetsWithBuiltCSS', function() {
+    test('setUseAdoptedStyleSheetsWithBuiltCSS updates the setting', function() {
+      var original = settings.useAdoptedStyleSheetsWithBuiltCSS;
+      settings.setUseAdoptedStyleSheetsWithBuiltCSS(true);
+      assert.isTrue(settings.useAdoptedStyleSheetsWithBuiltCSS);
+      settings.setUseAdoptedStyleSheetsWithBuiltCSS(false);
+      assert.isFalse(settings.useAdoptedStyleSheetsWithBuiltCSS);
+      settings.setUseAdoptedStyleSheetsWithBuiltCSS(original);
+    });
+  });
+
+  suite('feature detection exports', function() {
+    test('useShadow is a boolean', function() {
+      assert.typeOf(settings.useShadow, 'boolean');
+    });
+
+    test('useNativeCSSProperties is a boolean', function() {
+      assert.typeOf(settings.useNativeCSSProperties, 'boolean');
+    });
+
+    test('useNativeCustomElements is a boolean', function() {
+      assert.typeOf(settings.useNativeCustomElements, 'boolean');
+    });
+
+    test('supportsAdoptingStyleSheets is a boolean', function() {
+      assert.typeOf(settings.supportsAdoptingStyleSheets, 'boolean');
+    });
+  });
+});
+</script>
+</body>
+</html>
