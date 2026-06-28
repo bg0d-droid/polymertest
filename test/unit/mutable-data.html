@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+@license
+Copyright (c) 2017 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="../../node_modules/@webcomponents/webcomponentsjs/webcomponents-bundle.js"></script>
+  <script src="wct-browser-config.js"></script>
+  <script src="../../node_modules/wct-browser-legacy/browser.js"></script>
+</head>
+<body>
+
+<script type="module">
+import { MutableData, OptionalMutableData } from '../../lib/mixins/mutable-data.js';
+
+suite('MutableData', function() {
+
+  suite('_mutablePropertyChange', function() {
+    var mutablePropertyChange = MutableData._mutablePropertyChange;
+
+    test('returns true when primitive values differ', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', 2, 1, false));
+    });
+
+    test('returns false when primitive values are the same', function() {
+      var inst = { __dataTemp: {} };
+      assert.isFalse(mutablePropertyChange(inst, 'prop', 1, 1, false));
+    });
+
+    test('returns false for NaN compared to NaN', function() {
+      var inst = { __dataTemp: {} };
+      assert.isFalse(mutablePropertyChange(inst, 'prop', NaN, NaN, false));
+    });
+
+    test('returns true for NaN compared to a number', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', NaN, 1, false));
+    });
+
+    test('returns true for a number compared to NaN', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', 1, NaN, false));
+    });
+
+    test('returns false for same object reference without mutableData', function() {
+      var inst = { __dataTemp: {} };
+      var obj = { a: 1 };
+      assert.isFalse(mutablePropertyChange(inst, 'prop', obj, obj, false));
+    });
+
+    test('returns true for same object with mutableData enabled', function() {
+      var inst = { __dataTemp: {} };
+      var obj = { a: 1 };
+      // First time, old is pulled from __dataTemp which is empty,
+      // so old becomes undefined, and obj !== undefined -> true
+      assert.isTrue(mutablePropertyChange(inst, 'prop', obj, obj, true));
+    });
+
+    test('stores object in __dataTemp when mutableData is true', function() {
+      var inst = { __dataTemp: {} };
+      var obj = { a: 1 };
+      mutablePropertyChange(inst, 'myProp', obj, undefined, true);
+      assert.equal(inst.__dataTemp['myProp'], obj);
+    });
+
+    test('does not store primitives in __dataTemp', function() {
+      var inst = { __dataTemp: {} };
+      mutablePropertyChange(inst, 'myProp', 42, 0, true);
+      assert.notProperty(inst.__dataTemp, 'myProp');
+    });
+
+    test('returns true for null to object transition', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', { a: 1 }, null, false));
+    });
+
+    test('returns true for object to null transition', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', null, { a: 1 }, false));
+    });
+
+    test('returns false for null compared to null', function() {
+      var inst = { __dataTemp: {} };
+      assert.isFalse(mutablePropertyChange(inst, 'prop', null, null, false));
+    });
+
+    test('returns true for undefined to value transition', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', 'hello', undefined, false));
+    });
+
+    test('returns true for different string values', function() {
+      var inst = { __dataTemp: {} };
+      assert.isTrue(mutablePropertyChange(inst, 'prop', 'hello', 'world', false));
+    });
+
+    test('returns false for same string values', function() {
+      var inst = { __dataTemp: {} };
+      assert.isFalse(mutablePropertyChange(inst, 'prop', 'hello', 'hello', false));
+    });
+  });
+
+  suite('MutableData mixin', function() {
+    test('creates a class with _shouldPropertyChange', function() {
+      var Base = class {
+        constructor() {
+          this.__dataTemp = {};
+        }
+      };
+      var MutableClass = MutableData(Base);
+      var instance = new MutableClass();
+      assert.isFunction(instance._shouldPropertyChange);
+    });
+
+    test('_shouldPropertyChange always treats objects as dirty', function() {
+      var Base = class {
+        constructor() {
+          this.__dataTemp = {};
+        }
+      };
+      var MutableClass = MutableData(Base);
+      var instance = new MutableClass();
+      var obj = { a: 1 };
+      // First call: __dataTemp is empty so old = undefined, obj !== undefined -> true
+      assert.isTrue(instance._shouldPropertyChange('prop', obj, obj));
+    });
+
+    test('MutableData deduplicates via dedupingMixin', function() {
+      var Base = class {};
+      var Mixed1 = MutableData(Base);
+      var Mixed2 = MutableData(Base);
+      assert.equal(Mixed1, Mixed2);
+    });
+  });
+
+  suite('OptionalMutableData mixin', function() {
+    test('creates a class with _shouldPropertyChange', function() {
+      var Base = class {
+        constructor() {
+          this.__dataTemp = {};
+        }
+      };
+      var OptClass = OptionalMutableData(Base);
+      var instance = new OptClass();
+      assert.isFunction(instance._shouldPropertyChange);
+    });
+
+    test('defines mutableData property', function() {
+      var Base = class {};
+      var OptClass = OptionalMutableData(Base);
+      var props = OptClass.properties;
+      assert.ok(props.mutableData);
+      assert.equal(props.mutableData, Boolean);
+    });
+
+    test('OptionalMutableData deduplicates via dedupingMixin', function() {
+      var Base = class {};
+      var Mixed1 = OptionalMutableData(Base);
+      var Mixed2 = OptionalMutableData(Base);
+      assert.equal(Mixed1, Mixed2);
+    });
+  });
+});
+</script>
+</body>
+</html>

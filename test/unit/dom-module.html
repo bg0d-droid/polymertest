@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+@license
+Copyright (c) 2017 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="../../node_modules/@webcomponents/webcomponentsjs/webcomponents-bundle.js"></script>
+  <script src="wct-browser-config.js"></script>
+  <script src="../../node_modules/wct-browser-legacy/browser.js"></script>
+</head>
+<body>
+
+<dom-module id="test-module-a">
+  <template>
+    <div id="inner">Hello</div>
+  </template>
+</dom-module>
+
+<dom-module id="test-module-b">
+  <template>
+    <span class="content">World</span>
+  </template>
+</dom-module>
+
+<dom-module id="TestMixedCase">
+  <template>
+    <p>Mixed Case</p>
+  </template>
+</dom-module>
+
+<script type="module">
+import { DomModule } from '../../lib/elements/dom-module.js';
+
+suite('dom-module', function() {
+
+  suite('DomModule.import', function() {
+    test('returns module by id', function() {
+      var m = DomModule.import('test-module-a');
+      assert.ok(m);
+      assert.equal(m.id, 'test-module-a');
+    });
+
+    test('returns null for non-existent id', function() {
+      var m = DomModule.import('non-existent-module');
+      assert.isNull(m);
+    });
+
+    test('returns null for null id', function() {
+      var m = DomModule.import(null);
+      assert.isNull(m);
+    });
+
+    test('returns null for empty string id', function() {
+      var m = DomModule.import('');
+      assert.isNull(m);
+    });
+
+    test('returns element matching selector within module', function() {
+      var el = DomModule.import('test-module-a', '#inner');
+      assert.ok(el);
+      assert.equal(el.id, 'inner');
+      assert.equal(el.textContent, 'Hello');
+    });
+
+    test('returns null for non-matching selector', function() {
+      var el = DomModule.import('test-module-a', '#nonexistent');
+      assert.isNull(el);
+    });
+
+    test('returns template from module', function() {
+      var tpl = DomModule.import('test-module-b', 'template');
+      assert.ok(tpl);
+      assert.equal(tpl.tagName, 'TEMPLATE');
+    });
+
+    test('supports case-insensitive lookup as fallback', function() {
+      var m = DomModule.import('testmixedcase');
+      assert.ok(m);
+      assert.equal(m.id, 'TestMixedCase');
+    });
+  });
+
+  suite('register', function() {
+    test('registers a module imperatively', function() {
+      var mod = document.createElement('dom-module');
+      mod.register('imperative-module');
+      assert.equal(mod.id, 'imperative-module');
+      var found = DomModule.import('imperative-module');
+      assert.equal(found, mod);
+    });
+
+    test('uses element id if no id argument given', function() {
+      var mod = document.createElement('dom-module');
+      mod.id = 'auto-id-module';
+      mod.register();
+      var found = DomModule.import('auto-id-module');
+      assert.equal(found, mod);
+    });
+
+    test('warns if style is outside template', function() {
+      var warnSpy = sinon.spy(console, 'warn');
+      var mod = document.createElement('dom-module');
+      var style = document.createElement('style');
+      style.textContent = '.foo { color: red; }';
+      mod.appendChild(style);
+      mod.register('module-with-style-outside');
+      assert.isTrue(warnSpy.called);
+      warnSpy.restore();
+    });
+  });
+
+  suite('observedAttributes', function() {
+    test('observes id attribute', function() {
+      assert.include(DomModule.observedAttributes, 'id');
+    });
+  });
+
+  suite('attributeChangedCallback', function() {
+    test('registers module when id changes', function() {
+      var mod = document.createElement('dom-module');
+      mod.setAttribute('id', 'callback-test-module');
+      var found = DomModule.import('callback-test-module');
+      assert.equal(found, mod);
+    });
+  });
+
+  suite('assetpath', function() {
+    test('returns a string', function() {
+      var mod = DomModule.import('test-module-a');
+      assert.typeOf(mod.assetpath, 'string');
+    });
+
+    test('caches assetpath after first access', function() {
+      var mod = DomModule.import('test-module-a');
+      var path1 = mod.assetpath;
+      var path2 = mod.assetpath;
+      assert.equal(path1, path2);
+    });
+  });
+
+  suite('modules property', function() {
+    test('prototype has modules object', function() {
+      var mod = document.createElement('dom-module');
+      assert.typeOf(mod.modules, 'object');
+    });
+
+    test('modules object contains registered modules', function() {
+      var mod = document.createElement('dom-module');
+      assert.ok(mod.modules['test-module-a']);
+      assert.ok(mod.modules['test-module-b']);
+    });
+  });
+});
+</script>
+</body>
+</html>

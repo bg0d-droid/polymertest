@@ -1,0 +1,179 @@
+<!doctype html>
+<!--
+@license
+Copyright (c) 2017 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="../../node_modules/@webcomponents/webcomponentsjs/webcomponents-bundle.js"></script>
+  <script src="wct-browser-config.js"></script>
+  <script src="../../node_modules/wct-browser-legacy/browser.js"></script>
+</head>
+<body>
+
+<script type="module">
+import { calculateSplices } from '../../lib/utils/array-splice.js';
+
+suite('array-splice', function() {
+
+  suite('calculateSplices', function() {
+
+    test('returns empty array for identical arrays', function() {
+      var splices = calculateSplices([1, 2, 3], [1, 2, 3]);
+      assert.deepEqual(splices, []);
+    });
+
+    test('returns empty array for two empty arrays', function() {
+      var splices = calculateSplices([], []);
+      assert.deepEqual(splices, []);
+    });
+
+    test('detects additions at the end', function() {
+      var splices = calculateSplices([1, 2, 3, 4], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 3);
+      assert.equal(splices[0].addedCount, 1);
+      assert.deepEqual(splices[0].removed, []);
+    });
+
+    test('detects additions at the beginning', function() {
+      var splices = calculateSplices([0, 1, 2, 3], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 1);
+      assert.deepEqual(splices[0].removed, []);
+    });
+
+    test('detects removals from the end', function() {
+      var splices = calculateSplices([1, 2], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 2);
+      assert.equal(splices[0].addedCount, 0);
+      assert.deepEqual(splices[0].removed, [3]);
+    });
+
+    test('detects removals from the beginning', function() {
+      var splices = calculateSplices([2, 3], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 0);
+      assert.deepEqual(splices[0].removed, [1]);
+    });
+
+    test('detects a single replacement', function() {
+      var splices = calculateSplices([1, 4, 3], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 1);
+      assert.equal(splices[0].addedCount, 1);
+      assert.deepEqual(splices[0].removed, [2]);
+    });
+
+    test('detects multiple removals', function() {
+      var splices = calculateSplices([], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 0);
+      assert.deepEqual(splices[0].removed, [1, 2, 3]);
+    });
+
+    test('detects multiple additions', function() {
+      var splices = calculateSplices([1, 2, 3], []);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 3);
+      assert.deepEqual(splices[0].removed, []);
+    });
+
+    test('detects additions in the middle', function() {
+      var splices = calculateSplices([1, 2, 5, 6, 3, 4], [1, 2, 3, 4]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 2);
+      assert.equal(splices[0].addedCount, 2);
+      assert.deepEqual(splices[0].removed, []);
+    });
+
+    test('detects removals from the middle', function() {
+      var splices = calculateSplices([1, 4], [1, 2, 3, 4]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 1);
+      assert.equal(splices[0].addedCount, 0);
+      assert.deepEqual(splices[0].removed, [2, 3]);
+    });
+
+    test('detects a complete replacement of contents', function() {
+      var splices = calculateSplices(['a', 'b', 'c'], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 3);
+      assert.deepEqual(splices[0].removed, [1, 2, 3]);
+    });
+
+    test('detects shared prefix', function() {
+      var splices = calculateSplices([1, 2, 3, 4, 5], [1, 2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 3);
+      assert.equal(splices[0].addedCount, 2);
+    });
+
+    test('detects shared suffix', function() {
+      var splices = calculateSplices([0, 1, 2, 3], [2, 3]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 2);
+      assert.deepEqual(splices[0].removed, []);
+    });
+
+    test('detects shared prefix and suffix', function() {
+      var splices = calculateSplices([1, 2, 'x', 'y', 5, 6], [1, 2, 3, 4, 5, 6]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 2);
+      assert.equal(splices[0].addedCount, 2);
+      assert.deepEqual(splices[0].removed, [3, 4]);
+    });
+
+    test('uses strict equality', function() {
+      var obj1 = {a: 1};
+      var obj2 = {a: 1};
+      var splices = calculateSplices([obj1], [obj2]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].addedCount, 1);
+      assert.deepEqual(splices[0].removed, [obj2]);
+    });
+
+    test('handles same object reference correctly', function() {
+      var obj = {a: 1};
+      var splices = calculateSplices([obj], [obj]);
+      assert.deepEqual(splices, []);
+    });
+
+    test('handles single element arrays', function() {
+      var splices = calculateSplices([1], [2]);
+      assert.equal(splices.length, 1);
+      assert.equal(splices[0].index, 0);
+      assert.equal(splices[0].addedCount, 1);
+      assert.deepEqual(splices[0].removed, [2]);
+    });
+
+    test('preserves maximum shared subsequence', function() {
+      var splices = calculateSplices(['a', 'b', 'c', '1', '2', '3'], ['1', '2', '3', 'a', 'b', 'c']);
+      var totalAdded = 0;
+      var totalRemoved = 0;
+      for (var i = 0; i < splices.length; i++) {
+        totalAdded += splices[i].addedCount;
+        totalRemoved += splices[i].removed.length;
+      }
+      // Should keep '1','2','3' or 'a','b','c' intact
+      assert.isAtMost(totalAdded, 3);
+      assert.isAtMost(totalRemoved, 3);
+    });
+  });
+});
+</script>
+</body>
+</html>
